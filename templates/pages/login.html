@@ -1,0 +1,200 @@
+{% comment %} {% block content%}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول - نظام الشكاوي</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            padding: 15px;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📌 نظام الشكاوي</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h5>القائمة</h5>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="login.html">تسجيل الدخول</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.html">تقديم طلب</a></li>
+                <li class="nav-item"><a class="nav-link" href="track.html">متابعة الطلب</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <h3 class="mb-4">🔐 تسجيل الدخول</h3>
+            <form id="loginForm" class="w-50">
+                <div class="mb-3">
+                    <label class="form-label">اسم المستخدم</label>
+                    <input type="text" class="form-control" id="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">كلمة المرور</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+                <a href="{% url 'index' %}" class="btn btn-success ms-2">تقديم طلب بدون تسجيل</a>
+            </form>
+            <div id="loginMessage" class="mt-3 text-danger"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 نظام الشكاوي والاقتراحات</p>
+    </footer>
+
+    <!-- Login Script -->
+    <script>
+        const adminUser = "admin";
+        const adminPass = "12345";
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (username === adminUser && password === adminPass) {
+                localStorage.setItem("isAdmin", "true");
+                window.location.href = "admin.html";
+            } else {
+                document.getElementById("loginMessage").innerText = "❌ اسم المستخدم أو كلمة المرور غير صحيحة";
+            }
+        });
+    </script>
+</body>
+
+</html>
+{%endblock%} {% endcomment %}
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول - نظام الشكاوي</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            padding: 15px;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📌 نظام الشكاوي</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h5>القائمة</h5>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="{% url 'login_page' %}">تسجيل الدخول</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">تقديم طلب</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'track' %}">متابعة الطلب</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <h3 class="mb-4">🔐 تسجيل الدخول</h3>
+
+            <!-- فورم تسجيل الدخول -->
+            <form method="post" class="w-50">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">اسم المستخدم</label>
+                    <input type="text" class="form-control" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">كلمة المرور</label>
+                    <input type="password" class="form-control" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+                <a href="{% url 'index' %}" class="btn btn-success ms-2">تقديم طلب بدون تسجيل</a>
+            </form>
+
+            {% if error %}
+                <div class="mt-3 text-danger">{{ error }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 نظام الشكاوي والاقتراحات</p>
+    </footer>
+</body>
+
+</html>
+
+{% endblock %}

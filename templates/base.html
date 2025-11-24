@@ -1,0 +1,59 @@
+
+{%include 'parts/navbar.html'%}
+
+
+{% block content%}
+
+{%endblock%}
+{%include 'parts/footer.html'%}
+
+    
+<!-- Script -->
+<script>
+    // دالة تجيب التاريخ بصيغة dd/mm/yyyy hh:mm
+    function getDateTime() {
+        const now = new Date();
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const year = now.getFullYear();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    // حط التاريخ الحالي أول ما الصفحة تفتح
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("date").value = getDateTime();
+    });
+
+    document.getElementById("requestForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        // اجمع البيانات
+        const request = {
+            date: document.getElementById("date").value,
+            name: document.getElementById("name").value,
+            job: document.getElementById("job").value,
+            nid: document.getElementById("nid").value,
+            age: document.getElementById("age").value,
+            type: document.getElementById("type").value,
+            subject: document.getElementById("subject").value,
+            status: "تحت الدراسة"
+        };
+
+        // خزن الطلب في localStorage
+        let requests = JSON.parse(localStorage.getItem("requests")) || [];
+        requests.push(request);
+        localStorage.setItem("requests", JSON.stringify(requests));
+
+        document.getElementById("message").innerHTML =
+            `<div class="alert alert-success">✅ تم إرسال الطلب بنجاح</div>`;
+        document.getElementById("requestForm").reset();
+
+        // رجع التاريخ بعد Reset
+        document.getElementById("date").value = getDateTime();
+    });
+</script>
+</body>
+
+</html>

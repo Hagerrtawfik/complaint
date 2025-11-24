@@ -1,0 +1,262 @@
+
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>لوحة تحكم اللجنة</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        main {
+            flex: 1;
+            display: flex;
+        }
+        .sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 1px solid #ddd;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+        .filter-row {
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .reject-reason { display: none; }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📋 لوحة تحكم اللجنة</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="sidebar">
+            <h5>القائمة</h5>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">تقديم الطلب</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'track' %}">متابعة الطلب</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{% url 'admin' %}">لوحة اللجنة</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" href="{% url 'logout_page' %}">تسجيل الخروج</a></li>
+            </ul>
+        </div>
+
+        <!-- المحتوى -->
+        <div class="content">
+            <h3 class="mb-4">📄 الطلبات المسجلة</h3>
+
+            <!-- الفلاتر -->
+            <div class="d-flex filter-row">
+                <div>
+                    <label>الحالة:</label>
+                    <select id="filterStatus" class="form-select">
+                        <option value="">الكل</option>
+                        <option value="تحت الدراسة">تحت الدراسة</option>
+                        <option value="انتهاء الفحص">انتهاء الفحص</option>
+                    </select>
+                </div>
+                <div>
+                    <label>رأي اللجنة:</label>
+                    <select id="filterDecision" class="form-select">
+                        <option value="">الكل</option>
+                        <option value="قبول">قبول</option>
+                        <option value="رفض">رفض</option>
+                        <option value="اتخاذ قرار">اتخاذ قرار</option>
+                    </select>
+                </div>
+                <div>
+                    <label>الاسم:</label>
+                    <input type="text" id="filterName" class="form-control" placeholder="ابحث بالاسم">
+                </div>
+                <div>
+                    <label>التاريخ:</label>
+                    <input type="date" id="filterDate" class="form-control">
+                </div>
+            </div>
+            <!-- زر تحميل التقرير -->
+            
+            <!-- الجدول -->
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الاسم</th>
+                        <th>نوع الارسال</th>
+                        <th>الوظيفة</th>
+                        <th>الرقم القومي</th>
+                        <th>العمر</th>
+                        <th>الموضوع</th>
+                        <th>الحالة</th>
+                        <th>رأي اللجنة</th>
+                        <th>سبب الرفض</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTable"></tbody>
+            </table>
+
+            <div class="text-center">
+                <button id="saveAll" class="btn btn-success px-5">💾 حفظ التعديلات</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 نظام الشكاوي والاقتراحات</p>
+    </footer>
+
+    <!-- جلب البيانات من Django -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tableBody = document.getElementById("adminTable");
+            const filterStatus = document.getElementById("filterStatus");
+            const filterDecision = document.getElementById("filterDecision");
+            const filterName = document.getElementById("filterName");
+            const filterDate = document.getElementById("filterDate");
+            const saveAllBtn = document.getElementById("saveAll");
+
+            let requests = [];
+
+            // 🟢 جلب البيانات من قاعدة البيانات (من view get_complaints)
+            fetch("{% url 'get_complaints' %}")
+                .then(res => res.json())
+                .then(data => {
+                    requests = data;
+                    renderRequests();
+                });
+
+           function renderRequests() {
+    tableBody.innerHTML = "";
+
+    let filtered = requests.filter(req => {
+        let matchDate = true;
+        if (filterDate.value) {
+            // filterDate.value => "YYYY-MM-DD"
+            const [y, m, d] = filterDate.value.split("-");
+            // req.date => "dd/mm/yyyy" أو "dd/mm/yyyy HH:MM"
+            const datePart = (req.date || "").split(" ")[0]; // ناخد الجزء قبل الفراغ
+            matchDate = (datePart === `${d}/${m}/${y}`);
+        }
+
+        return (filterStatus.value === "" || req.status === filterStatus.value) &&
+               (filterDecision.value === "" || req.committeeDecision === filterDecision.value) &&
+               (filterName.value === "" || req.name.toLowerCase().includes(filterName.value.toLowerCase())) &&
+               matchDate;
+    });
+
+    if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger">⚠️ لا توجد نتائج مطابقة</td></tr>`;
+        return;
+    }
+
+    filtered.forEach((req, i) => {
+        const dateShown = req.date || "-"; // سيعرض التاريخ مع الوقت مثل "07/10/2025 08:12"
+        // بقية بناء الصف كما عندك (مع إظهار الوقت لأن dateShown يحتويه)
+        let row = `
+            <tr>
+                <td>${dateShown}</td>
+                <td>${req.name}</td>
+                <td>${req.form_type || "—"}</td>
+                <td>${req.job}</td>
+                <td>${req.nid}</td>
+                <td>${req.age || "-"}</td>
+                <td>${req.subject}</td>
+                <td>
+                    <select class="form-select status" data-index="${i}">
+                        <option value="تحت الدراسة" ${req.status === "تحت الدراسة" ? "selected" : ""}>تحت الدراسة</option>
+                        <option value="انتهاء الفحص" ${req.status === "انتهاء الفحص" ? "selected" : ""}>انتهاء الفحص</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="form-select decision" data-index="${i}">
+                        <option value="" ${!req.committeeDecision ? "selected" : ""}>—</option>
+                        <option value="قبول" ${req.committeeDecision === "قبول" ? "selected" : ""}>قبول</option>
+                        <option value="رفض" ${req.committeeDecision === "رفض" ? "selected" : ""}>رفض</option>
+                        <option value="اتخاذ قرار" ${req.committeeDecision === "اتخاذ قرار" ? "selected" : ""}>اتخاذ قرار</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control reject-reason" data-index="${i}"
+                           value="${req.rejectReason || ""}"
+                           style="${req.committeeDecision === "رفض" ? "display:block" : "display:none"}">
+                </td>
+            </tr>`;
+        tableBody.innerHTML += row;
+    });
+}
+
+
+            // فلترة فورية
+            [filterStatus, filterDecision, filterName, filterDate].forEach(el => {
+                el.addEventListener("input", renderRequests);
+            });
+
+            // إظهار/إخفاء سبب الرفض
+            tableBody.addEventListener("change", e => {
+                if (e.target.classList.contains("decision")) {
+                    const idx = e.target.dataset.index;
+                    const reasonInput = document.querySelector(`.reject-reason[data-index="${idx}"]`);
+                    if (e.target.value === "رفض") {
+                        reasonInput.style.display = "block";
+                    } else {
+                        reasonInput.style.display = "none";
+                        reasonInput.value = "";
+                    }
+                }
+            });
+
+            // حفظ التعديلات في قاعدة البيانات
+            saveAllBtn.addEventListener("click", () => {
+    // 🟢 تحديث القيم في المصفوفة قبل الإرسال
+    document.querySelectorAll(".status").forEach(sel => {
+        const i = sel.dataset.index;
+        requests[i].status = sel.value;
+    });
+    document.querySelectorAll(".decision").forEach(sel => {
+        const i = sel.dataset.index;
+        requests[i].committeeDecision = sel.value;
+    });
+    document.querySelectorAll(".reject-reason").forEach(inp => {
+        const i = inp.dataset.index;
+        requests[i].rejectReason = inp.value;
+    });
+
+    // 🟡 إرسال البيانات المحدّثة للسيرفر
+    fetch("{% url 'update_complaints' %}", {
+        method: "POST",
+        headers: { 
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify(requests)
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message || data.error));
+});
+
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

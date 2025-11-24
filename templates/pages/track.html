@@ -1,0 +1,316 @@
+{% comment %} 
+{% block content%}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>متابعة الطلب</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 1px solid #ddd;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📌 نظام الشكاوي والاقتراحات</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+
+    <main>
+      <div class="sidebar">
+    <h5>القائمة</h5>
+    <ul class="nav flex-column">
+        <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">تقديم الطلب</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'track' %}">متابعة الطلب</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'login_page' %}">لوحة اللجنة</a></li>
+    </ul>
+</div>
+
+
+   
+        <!-- Content -->
+        <div class="content">
+            <h3>🔍 متابعة الطلب</h3>
+            <div class="mb-3">
+                <label>ادخل الرقم القومي:</label>
+                <input type="text" id="searchNid" class="form-control" placeholder="الرقم القومي">
+            </div>
+            <button id="searchBtn" class="btn btn-primary mb-3">بحث</button>
+
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الاسم</th>
+                        <th>الموضوع</th>
+                        <th>الحالة</th>
+                        <th>رأي اللجنة</th>
+                        <th>سبب الرفض</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTable"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>جميع الحقوق محفوظة © 2025 - نظام الشكاوي والاقتراحات</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+      function formatLocalDate(isoDate) {
+    if (!isoDate) return "-";
+    const date = new Date(isoDate);
+
+    // نحول الوقت لتوقيت القاهرة باستخدام Intl
+    const options = {
+        timeZone: 'Africa/Cairo',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    };
+
+    return new Intl.DateTimeFormat('ar-EG', options).format(date);
+}
+
+
+
+        document.getElementById("searchBtn").addEventListener("click", async function () {
+    const nid = document.getElementById("searchNid").value.trim();
+    let resultsTable = document.getElementById("resultsTable");
+
+    if (!nid) {
+        resultsTable.innerHTML = `<tr><td colspan="6" class="text-center text-danger">من فضلك أدخل الرقم القومي</td></tr>`;
+        return;
+    }
+
+    const response = await fetch("/api/track_complaint/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nid })
+    });
+
+    const data = await response.json();
+    resultsTable.innerHTML = "";
+
+    if (!data.success || data.data.length === 0) {
+        resultsTable.innerHTML = `<tr><td colspan="6" class="text-center text-danger">لا توجد طلبات لهذا الرقم القومي</td></tr>`;
+        return;
+    }
+
+    data.data.forEach(r => {
+        resultsTable.innerHTML += `
+            <tr>
+                <td>${r.date}</td>
+                <td>${r.name}</td>
+                <td>${r.subject}</td>
+                <td>${r.status}</td>
+                <td>${r.committeeDecision || "—"}</td>
+                <td>${r.rejectReason || "—"}</td>
+            </tr>`;
+    });
+});
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
+{%endblock%} {% endcomment %}
+
+
+
+
+
+
+
+
+
+
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>متابعة الطلب</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 1px solid #ddd;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📌 نظام الشكاوي والاقتراحات</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="sidebar">
+            <h5>القائمة</h5>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">تقديم الطلب</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'track' %}">متابعة الطلب</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'login_page' %}">لوحة اللجنة</a></li>
+            </ul>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <h3>🔍 متابعة الطلب</h3>
+            <div class="mb-3">
+                <label>ادخل الرقم القومي:</label>
+                <input type="text" id="searchNid" class="form-control" placeholder="الرقم القومي">
+            </div>
+            <button id="searchBtn" class="btn btn-primary mb-3">بحث</button>
+
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الاسم</th>
+                        <th>نوع الارسال</th>
+                        <th>الموضوع</th>
+                        <th>الحالة</th>
+                        <th>رأي اللجنة</th>
+                        <th>سبب الرفض</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTable"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>جميع الحقوق محفوظة © 2025 - نظام الشكاوي والاقتراحات</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        document.getElementById("searchBtn").addEventListener("click", async function () {
+            const nid = document.getElementById("searchNid").value.trim();
+            let resultsTable = document.getElementById("resultsTable");
+
+            if (!nid) {
+                resultsTable.innerHTML = `<tr><td colspan="6" class="text-center text-danger">من فضلك أدخل الرقم القومي</td></tr>`;
+                return;
+            }
+
+            const response = await fetch("/api/track_complaint/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nid })
+            });
+
+            const data = await response.json();
+            resultsTable.innerHTML = "";
+
+            if (!data.success || data.data.length === 0) {
+                resultsTable.innerHTML = `<tr><td colspan="6" class="text-center text-danger">لا توجد طلبات لهذا الرقم القومي</td></tr>`;
+                return;
+            }
+
+            data.data.forEach(r => {
+                // نعرض التاريخ فقط من السيرفر بدون الوقت
+                const formattedDate = r.date ? r.date.split('T')[0] : "-";
+
+                resultsTable.innerHTML += `
+                    <tr>
+                        <td>${formattedDate}</td>
+                        <td>${r.name}</td>
+                        <td>${r.form_type || "—"}</td>
+                        <td>${r.subject}</td>
+                        <td>${r.status}</td>
+                        <td>${r.committeeDecision || "—"}</td>
+                        <td>${r.rejectReason || "—"}</td>
+                    </tr>`;
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
+
+{% endblock %}

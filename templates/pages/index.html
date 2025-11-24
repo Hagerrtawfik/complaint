@@ -1,0 +1,192 @@
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>تقديم طلب</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            padding: 15px;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📌 نظام الشكاوي والاقتراحات</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <ul class="nav flex-column sidebar">
+            <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">الرئيسية</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'track' %}">متابعة الطلب</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'login_page' %}">Admin</a></li>
+        </ul>
+
+        <!-- Main Content -->
+        <div class="main">
+            <h3 class="mb-4">📝 تقديم طلب جديد</h3>
+
+            <form id="requestForm" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">تاريخ تقديم الطلب</label>
+                    <input type="text" class="form-control" id="date" name="date" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">اسم مقدم الطلب</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الوظيفة</label>
+                    <input type="text" class="form-control" id="job" name="job">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الرقم القومي</label>
+                    <input type="text" class="form-control" id="nid" name="nid" required maxlength="14">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">العمر</label>
+                    <input type="number" class="form-control" id="age" name="age">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">نوع مقدم الطلب</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="داخلي">داخلي</option>
+                        <option value="خارجي">خارجي</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                     <label class="form-label">نوع النموذج</label>
+                     <select class="form-select" id="form_type" name="form_type" required>
+                        <option value="طلب">طلب</option>
+                        <option value="شكوى">شكوى</option>
+                     </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">موضوع الطلب</label>
+                    <textarea class="form-control" id="subject" name="subject" rows="3" required></textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success">إرسال الطلب</button>
+                </div>
+            </form>
+
+            <div id="message" class="mt-3"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 نظام الشكاوي والاقتراحات</p>
+    </footer>
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+</script>
+
+    <!-- Script -->
+    <script>
+        
+        function getDateTime() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("date").value = getDateTime();
+
+            const form = document.getElementById("requestForm");
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const data = {
+                    name: document.getElementById("name").value,
+                    job: document.getElementById("job").value,
+                    nid: document.getElementById("nid").value,
+                    age: document.getElementById("age").value,
+                    subject: document.getElementById("subject").value,
+                    type: document.getElementById("type").value,
+                    form_type: document.getElementById("form_type").value, // ← أضفنا دا
+                };
+
+                fetch("/api/submit_complaint/", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrftoken  // ← أضفنا التوكن هنا
+    },
+    body: JSON.stringify(data)
+})
+.then(res => res.json())
+.then(response => {
+    if (response.success) {
+        document.getElementById("message").innerHTML = `<div class="alert alert-success">${response.message}</div>`;
+        form.reset();
+        document.getElementById("date").value = getDateTime();
+    } else {
+        document.getElementById("message").innerHTML = `<div class="alert alert-danger">${response.error}</div>`;
+    }
+})
+.catch(() => {
+    document.getElementById("message").innerHTML = `<div class="alert alert-danger">⚠️ فشل الاتصال </div>`;
+});
+
+            });
+        });
+        
+    </script>
+</body>
+
+</html>
+
+{% endblock %}
